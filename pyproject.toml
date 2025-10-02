@@ -1,0 +1,20 @@
+[project]
+name = "v1"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "a.espahbodi",email = "dev.amir.espahbodi@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu129
+]
+
+[tool.poetry]
+packages = [{include = "v1", from = "src"}]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
