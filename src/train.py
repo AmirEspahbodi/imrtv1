@@ -5,11 +5,11 @@ import os
 from pathlib import Path
 
 # --- Import project components ---
-from config import cfg
-from data.dataset import CarAccessoriesDataset, get_transforms
-from models.architecture import MultiViewModel
-from losses.proxy_anchor import ProxyAnchorLoss
-from engine.core import Trainer
+from src.config import cfg
+from src.data.dataset import CarAccessoriesDataset, get_transforms
+from src.models.architecture import MultiViewModel
+from src.losses.proxy_anchor import ProxyAnchorLoss
+from src.engine.core import Trainer
 
 def main():
     """Main function to orchestrate the training process."""
@@ -34,12 +34,12 @@ def main():
     val_transform = get_transforms(cfg.data.image_size)
     
     train_dataset = CarAccessoriesDataset(
-        data_path='path/to/train_data', 
+        data_path='/home/amirh/work/reza_imrt/v1/dataset/train', 
         num_views=cfg.data.num_views, 
         transform=train_transform
     )
     val_dataset = CarAccessoriesDataset(
-        data_path='path/to/val_data', 
+        data_path='/home/amirh/work/reza_imrt/v1/dataset/val', 
         num_views=cfg.data.num_views, 
         transform=val_transform
     )
@@ -110,4 +110,9 @@ def main():
             }, checkpoint_dir / "best_model.pth")
 
 if __name__ == "__main__":
+    import os
+    from huggingface_hub import login
+    hf_token = os.environ.get("HF_TOKEN")
+    if hf_token:
+        login(token=hf_token)
     main()
