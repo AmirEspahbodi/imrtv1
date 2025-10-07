@@ -5,9 +5,9 @@ import numpy as np
 from tqdm import tqdm
 from pathlib import Path
 
-from config import cfg
-from data.dataset import CarAccessoriesDataset, get_transforms
-from models.architecture import MultiViewModel
+from src.config import cfg
+from src.data.dataset import CarAccessoriesDataset, get_transforms
+from src.models.architecture import MultiViewModel
 
 @torch.no_grad()
 def extract_embeddings(dataloader, model, device):

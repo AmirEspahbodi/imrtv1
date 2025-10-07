@@ -5,7 +5,7 @@ import torch.nn as nn
 import timm
 from typing import List
 
-from image_retrieval.config import cfg
+from src.config import cfg
 
 class HybridFeatureExtractor(nn.Module):
     """
