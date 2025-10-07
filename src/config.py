@@ -25,7 +25,7 @@ class DataConfig:
 @dataclass
 class LossConfig:
     """Configuration for the loss function."""
-    num_classes: int = 1500 # Example: total number of unique products
+    num_classes: int = 118 # Example: total number of unique products
     embedding_dim: int = ModelConfig.embedding_dim
     margin: float = 0.5
     alpha: float = 32.0 # Scaling factor for the loss
