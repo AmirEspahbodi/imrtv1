@@ -34,14 +34,16 @@ def main():
     val_transform = get_transforms(cfg.data.image_size)
     
     train_dataset = CarAccessoriesDataset(
-        data_path='/home/amirh/work/reza_imrt/v1/dataset/train', 
+        data_path='E:\\imrtv2\\augmented_car_accessories_dataset\\train', 
         num_views=cfg.data.num_views, 
-        transform=train_transform
+        transform=train_transform,
+        is_train=True
     )
     val_dataset = CarAccessoriesDataset(
-        data_path='/home/amirh/work/reza_imrt/v1/dataset/val', 
+        data_path='E:\\imrtv2\\augmented_car_accessories_dataset\\validation', 
         num_views=cfg.data.num_views, 
-        transform=val_transform
+        transform=val_transform,
+        is_train=False
     )
     
     train_loader = torch.utils.data.DataLoader(
@@ -49,14 +51,14 @@ def main():
         batch_size=cfg.data.batch_size,
         shuffle=True,
         num_workers=cfg.data.num_workers,
-        pin_memory=True
+        pin_memory=True,
     )
     val_loader = torch.utils.data.DataLoader(
         val_dataset,
         batch_size=cfg.data.batch_size,
         shuffle=False,
         num_workers=cfg.data.num_workers,
-        pin_memory=True
+        pin_memory=True,
     )
 
     # --- Model, Loss, Optimizer ---

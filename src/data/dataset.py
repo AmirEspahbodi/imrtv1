@@ -9,47 +9,48 @@ from torchvision import transforms as T
 
 class CarAccessoriesDataset(Dataset):
     """
-    Custom PyTorch Dataset for car accessories.
-    Assumes a directory structure like:
-    /data_path/
-        /product_0001/
-            view_1.jpg
-            view_2.jpg
-            view_3.jpg
-            ... (augmented images)
-        /product_0002/
-            ...
+    UPDATED Custom PyTorch Dataset for car accessories.
+    Handles both multi-view (training) and single-view (evaluation) scenarios.
     """
-    def __init__(self, data_path: str, num_views: int, transform: Callable):
+    def __init__(self, data_path: str, num_views: int, transform: Callable, is_train: bool = True):
         super().__init__()
         self.data_path = data_path
         self.num_views = num_views
         self.transform = transform
+        self.is_train = is_train
         self.samples = self._create_samples()
         
     def _create_samples(self) -> List[Tuple[List[str], int]]:
-        """
-        Creates a list of samples. Each sample is a tuple containing
-        a list of image paths for the views and the class label.
-        """
         samples = []
         class_dirs = sorted(os.listdir(self.data_path))
         label_map = {name: i for i, name in enumerate(class_dirs)}
         
         for class_dir in class_dirs:
             class_path = os.path.join(self.data_path, class_dir)
+            if not self.is_train:
+                print(os.path.isdir(class_path))
             if not os.path.isdir(class_path):
                 continue
             
-            # This is a simplified view selection. A more robust implementation
-            # would intelligently select the 3 canonical views from the 50 images.
-            # Here we assume the first `num_views` images are the canonical ones.
             image_files = sorted([os.path.join(class_path, f) for f in os.listdir(class_path)])
-            if len(image_files) >= self.num_views:
-                view_paths = image_files[:self.num_views]
-                label = label_map[class_dir]
-                samples.append((view_paths, label))
+
+            # If training, we require the full number of views
+            if self.is_train:
+                if len(image_files) >= self.num_views:
+                    view_paths = image_files[:self.num_views]
+                    label = label_map[class_dir]
+                    samples.append((view_paths, label))
+            # If evaluating, we can use any product with at least one image
+            else:
+                if len(image_files) > 0:
+                    # Take the first image as the representative for evaluation
+                    view_paths = [image_files[0]] 
+                    label = label_map[class_dir]
+                    samples.append((view_paths, label))
         
+        if len(samples) == 0:
+            raise RuntimeError(f"Found 0 files in {self.data_path}. Check your data path and structure.")
+            
         return samples
 
     def __len__(self) -> int:
@@ -65,10 +66,8 @@ class CarAccessoriesDataset(Dataset):
                 images.append(self.transform(img))
             except Exception as e:
                 print(f"Warning: Could not load image {path}. Skipping. Error: {e}")
-                # Return a dummy tensor if an image fails to load
                 return self.__getitem__((index + 1) % len(self))
         
-        # Stack the views into a single tensor: (num_views, C, H, W)
         image_tensor = torch.stack(images, dim=0)
         
         return {
@@ -76,14 +75,9 @@ class CarAccessoriesDataset(Dataset):
             "label": torch.tensor(label, dtype=torch.long)
         }
 
+# get_transforms function remains the same
 def get_transforms(image_size: Tuple[int, int]) -> Callable:
-    """
-    Returns the image transformations for training and validation.
-    The normalization stats must match those used for pre-training the ViT[cite: 164, 165].
-    """
-    # These are standard ImageNet stats, often used for ViT pre-training
     mean, std = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
-    
     return T.Compose([
         T.Resize(image_size),
         T.ToTensor(),

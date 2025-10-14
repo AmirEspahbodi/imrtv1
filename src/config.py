@@ -16,9 +16,9 @@ class ModelConfig:
 @dataclass
 class DataConfig:
     """Configuration for data loading and processing."""
-    data_path: str = "/path/to/your/product_images"
+    data_path: str = "E:\\imrtv2\\augmented_car_accessories_dataset"
     image_size: Tuple[int, int] = (224, 224)
-    num_views: int = 3 # We have 3 distinct angles per product [cite: 182]
+    num_views: int = 1 # We have 3 distinct angles per product [cite: 182]
     batch_size: int = 32
     num_workers: int = 8
 

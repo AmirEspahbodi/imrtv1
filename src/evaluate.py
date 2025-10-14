@@ -59,7 +59,7 @@ def main():
     # NOTE: Replace 'path/to/test_data' with your actual path
     test_transform = get_transforms(cfg.data.image_size)
     test_dataset = CarAccessoriesDataset(
-        data_path='path/to/test_data', 
+        data_path='E:\\imrtv2\\augmented_car_accessories_dataset\\validation', 
         num_views=cfg.data.num_views, 
         transform=test_transform
     )

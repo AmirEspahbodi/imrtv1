@@ -198,3 +198,4 @@ augmented_dataset/
 
 hugging_face_token.txt
 dataset/
+checkpoints/
